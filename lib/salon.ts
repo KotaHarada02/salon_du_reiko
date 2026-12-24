@@ -1,5 +1,14 @@
 // サロンの基本情報とメニュー。トップ・診断・メニュー・問い合わせページで共有する。
 
+/** 公開中のサイトのURL（末尾のスラッシュなし）。独自ドメインへ移すときは、ここだけ直す */
+export const SITE_URL = "https://salon-du-reiko.pages.dev"
+
+/** Googleマップの店舗ページ */
+export const GOOGLE = {
+  mapUrl: "https://www.google.com/maps/place/?q=place_id:ChIJ5xNQCSJhAWARK2LNF20EN6A",
+  geo: { latitude: 34.973151, longitude: 136.1615225 },
+}
+
 export const SALON = {
   name: "Salon du Reiko",
   tagline: "ヒト幹細胞エステサロン",
@@ -12,7 +21,9 @@ export const SALON = {
   pickup: "JR貴生川駅までの送迎が可能です",
   // 電話番号はサイトに載せない方針（予約・問い合わせは LINE ほか）
   hours: "10:00 - 18:00",
-  closed: "月曜・木曜午後・土曜",
+  closed: "月曜・火曜・木曜午後・土曜",
+  /** 検索エンジンに渡す曜日ごとの営業時間。hours と closed を変えたら、ここも合わせる */
+  openingHours: ["We,Fr,Su 10:00-18:00", "Th 10:00-13:00"],
   payment: "現金・クレジットカード・PayPay",
 } as const
 

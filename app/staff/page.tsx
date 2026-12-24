@@ -4,6 +4,8 @@ import { UsersThreeIcon } from "@phosphor-icons/react/dist/ssr"
 export const metadata = {
   title: "スタッフ紹介 | Salon du Reiko",
   description: "サロンスタッフのプロフィールや想いをご紹介します。",
+  // 準備中のあいだは検索結果に出さない。中身を入れたら、この行を消して app/sitemap.ts に足す
+  robots: { index: false },
 }
 
 export default function StaffPage() {

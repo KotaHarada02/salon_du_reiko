@@ -5,9 +5,12 @@ import "./globals.css"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { MobileCta } from "@/components/mobile-cta"
-import { SALON } from "@/lib/salon"
+import { BOOKING, GOOGLE, MENUS, SALON, SITE_URL, yen } from "@/lib/salon"
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  // "./" は開いているページ自身のURLになる
+  alternates: { canonical: "./" },
   title: "Salon du Reiko | 滋賀県甲賀市の完全予約制ヒト幹細胞エステサロン",
   description:
     "滋賀県甲賀市水口町、岩谷医院敷地内のログハウスで看護師オーナーが営む完全予約制エステサロン。4つの質問で合うケアがわかる30秒診断。ヒト幹細胞フェイシャル初回¥9,900。",
@@ -18,6 +21,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "ja_JP",
     siteName: SALON.name,
+    // LINE や Instagram でURLを送ったときに出る写真
+    images: [{ url: "/img/outside.jpg", width: 1184, height: 1200, alt: "Salon du Reiko のログハウスの外観" }],
   },
 }
 
@@ -25,11 +30,20 @@ export const viewport: Viewport = {
   themeColor: "#F7F6F2",
 }
 
+const prices = Object.values(MENUS).map((m) => m.price)
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "BeautySalon",
+  "@id": `${SITE_URL}/#salon`,
   name: SALON.name,
   description: metadata.description,
+  url: SITE_URL,
+  image: ["outside", "room", "treatment"].map((n) => `${SITE_URL}/img/${n}.jpg`),
+  priceRange: `${yen(Math.min(...prices))}〜${yen(Math.max(...prices))}`,
+  geo: { "@type": "GeoCoordinates", ...GOOGLE.geo },
+  hasMap: GOOGLE.mapUrl,
+  sameAs: [BOOKING.main, ...BOOKING.subs].filter((c) => c.id === "line" || c.id === "instagram").map((c) => c.url),
   address: {
     "@type": "PostalAddress",
     postalCode: "528-0024",
@@ -38,7 +52,7 @@ const jsonLd = {
     streetAddress: "水口町中邸2-10 岩谷医院敷地内ログハウス",
     addressCountry: "JP",
   },
-  openingHours: "Tu,We,Fr,Su 10:00-18:00",
+  openingHours: SALON.openingHours,
   paymentAccepted: SALON.payment,
 }
 
