@@ -110,9 +110,11 @@ export function diagnose(answers: Answers): DiagnosisResult {
 
   const bestChoice = toChoice(best)
   let altChoices = alternatives.map(toChoice)
-  // 高いコースばかり並ばないよう、1位より安いコースを必ず1つ入れる
+  // 高いコースばかり並ばないよう、1位より安いコースを必ず1つ入れる。差し込むのは、いつでも予約できるコースだけ
   if (ensure_cheaper && !altChoices.some((c) => c.price < bestChoice.price)) {
-    const cheaper = others.map(toChoice).find((c) => c.price < bestChoice.price)
+    const cheaper = others
+      .map(toChoice)
+      .find((c) => c.price < bestChoice.price && c.menu.category !== "special")
     if (cheaper) altChoices = [...altChoices.slice(0, count - 1), cheaper]
   }
 
