@@ -1,9 +1,12 @@
 import type { CSSProperties } from "react"
 import { ArrowDownIcon, ArrowUpRightIcon, CheckCircleIcon, CheckIcon } from "@phosphor-icons/react/ssr"
+import { BodyMap } from "@/components/body-map"
+import { BodyMapExplorer } from "@/components/body-map-explorer"
 import { PageHeader } from "@/components/page-header"
 import { Reveal } from "@/components/motion-reveal"
 import { DiagnosisButton, DiagnosisCta } from "@/components/diagnosis-cta"
 import { LineButton } from "@/components/booking-buttons"
+import { menuZones } from "@/lib/body-map"
 import {
   BOOKING,
   CATEGORIES,
@@ -99,6 +102,10 @@ export default function MenuPage() {
           {FOOT_NOTE}
           表示価格は税込です。
         </p>
+
+        <Reveal className="mt-14 md:mt-20">
+          <BodyMapExplorer />
+        </Reveal>
 
         {CATEGORIES.map((cat) => (
           <section key={cat.id} id={cat.id} style={themeStyle(cat)} className="scroll-mt-28 pt-16 md:pt-24">
@@ -255,34 +262,37 @@ function MenuItem({ menu: m }: { menu: Menu }) {
         </div>
 
         <aside className="self-start rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5 md:sticky md:top-28">
+          <div className="mb-5 border-b border-[var(--color-border)] pb-5">
+            <p className="text-xs text-[var(--color-ink-muted)]">施術部位</p>
+            <BodyMap zones={menuZones(m)} className="mt-3 max-w-[210px]" />
+            {m.parts && (
+              <p className="mt-3 text-center text-xs font-medium leading-relaxed text-[var(--color-ink)]">{m.parts}</p>
+            )}
+          </div>
           <p className="text-sm text-[var(--color-ink-muted)]">{duration(m.minutes)}</p>
           <p className="mt-1 font-serif text-3xl font-medium tabular-nums text-[var(--color-ink)]">
             {priceText(m)}
           </p>
           <PriceNotes menu={m} />
 
-          <dl className="mt-4 space-y-2.5 border-t border-[var(--color-border)] pt-4 text-xs leading-relaxed">
-            {m.parts && (
-              <div>
-                <dt className="text-[var(--color-ink-muted)]">施術部位</dt>
-                <dd className="mt-0.5 font-medium text-[var(--color-ink)]">{m.parts}</dd>
-              </div>
-            )}
-            {withGrotty && (
-              <div>
-                <dt className="text-[var(--color-ink-muted)]">付いてくるもの</dt>
-                <dd className="mt-0.5 font-medium text-[var(--color-ink)]">GROTTY PRO 全身照射</dd>
-              </div>
-            )}
-            {backOption && (
-              <div>
-                <dt className="text-[var(--color-ink-muted)]">おすすめオプション</dt>
-                <dd className="mt-0.5 font-medium text-[var(--color-ink)]">
-                  {backOption.name}追加 {backOption.minutes}分 {yen(backOption.price)}
-                </dd>
-              </div>
-            )}
-          </dl>
+          {(withGrotty || backOption) && (
+            <dl className="mt-4 space-y-2.5 border-t border-[var(--color-border)] pt-4 text-xs leading-relaxed">
+              {withGrotty && (
+                <div>
+                  <dt className="text-[var(--color-ink-muted)]">付いてくるもの</dt>
+                  <dd className="mt-0.5 font-medium text-[var(--color-ink)]">GROTTY PRO 全身照射</dd>
+                </div>
+              )}
+              {backOption && (
+                <div>
+                  <dt className="text-[var(--color-ink-muted)]">おすすめオプション</dt>
+                  <dd className="mt-0.5 font-medium text-[var(--color-ink)]">
+                    {backOption.name}追加 {backOption.minutes}分 {yen(backOption.price)}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
 
           <BookButtons menu={m} />
         </aside>
