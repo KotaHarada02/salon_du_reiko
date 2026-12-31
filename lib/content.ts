@@ -1,6 +1,9 @@
 // お客様の声とFAQ。トップと各ページで共有する。
 // サイトに載せる口コミ。医療的な効果と受け取られる体験談は入れない
 import reviews from "@/lib/data/reviews.json"
+import { MENUS, yen } from "@/lib/salon"
+
+const first = MENUS["stem-facial"]
 
 type RawReview = {
   customer: { location: string | null; name: string }
@@ -36,7 +39,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: "回数券や化粧品をすすめられませんか？",
-    a: "無理な勧誘はいたしません。次回のご予約も、ご自身のペースで決めていただけます。",
+    a: "お得な3回券をご用意していますが、無理な勧誘はいたしません。次回のご予約も、ご自身のペースで決めていただけます。",
   },
   {
     q: "施術のあと、すぐにメイクできますか？",
@@ -44,7 +47,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: "初回価格はだれが対象ですか？",
-    a: "はじめてご来店の方が対象です。ヒト幹細胞フェイシャル（90分）は初回 ¥9,900、ヘッドスパ（30分）は初回 ¥5,500 でお試しいただけます。",
+    a: `はじめてご来店の方が対象です。${first.name}（${first.minutes}分）は初回 ${yen(first.firstPrice!)}、千手観音トリートメント（お日にち限定）は初回20%OFFでお試しいただけます。`,
   },
   {
     q: "支払い方法は？",

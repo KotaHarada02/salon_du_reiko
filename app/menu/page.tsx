@@ -2,30 +2,36 @@ import type { CSSProperties } from "react"
 import { ArrowDownIcon, ArrowUpRightIcon, CheckCircleIcon, CheckIcon } from "@phosphor-icons/react/ssr"
 import { BodyMap } from "@/components/body-map"
 import { BodyMapExplorer } from "@/components/body-map-explorer"
+import { MenuName } from "@/components/menu-name"
 import { PageHeader } from "@/components/page-header"
 import { Reveal } from "@/components/motion-reveal"
 import { DiagnosisButton, DiagnosisCta } from "@/components/diagnosis-cta"
 import { LineButton } from "@/components/booking-buttons"
-import { menuZones } from "@/lib/body-map"
+import { canAddBack, menuZones } from "@/lib/body-map"
 import {
   BOOKING,
   CATEGORIES,
   FIRST_NOTE,
   FOOT_NOTE,
   GROTTY_NOTE,
+  MENUS,
   OPTIONS,
+  PRICE_NOTE,
+  TICKETS,
+  TICKET_NOTE,
   bookingHref,
-  categoryOf,
   duration,
   firstText,
+  hasGrotty,
   menusIn,
   priceText,
+  serviceUrl,
   squareUrl,
-  weekdayText,
   yen,
   type Category,
   type Menu,
 } from "@/lib/salon"
+import { cn } from "@/lib/utils"
 
 export const metadata = {
   title: "メニュー | Salon du Reiko",
@@ -100,7 +106,7 @@ export default function MenuPage() {
         <p className="mt-8 rounded-2xl bg-[var(--color-surface-muted)]/60 px-5 py-3.5 text-xs leading-relaxed text-[var(--color-ink-muted)]">
           {GROTTY_NOTE}
           {FOOT_NOTE}
-          表示価格は税込です。
+          {PRICE_NOTE}
         </p>
 
         <Reveal className="mt-14 md:mt-20">
@@ -159,6 +165,35 @@ export default function MenuPage() {
             {FOOT_NOTE}
           </p>
         </section>
+
+        <section id="ticket" className="scroll-mt-28 pt-16 md:pt-24">
+          <h2 className="font-serif text-2xl font-medium text-[var(--color-ink)] md:text-3xl">3回券</h2>
+          <div className="mt-6 space-y-4">
+            {TICKETS.map((t) => {
+              const menu = MENUS[t.menu]
+              return (
+                <div
+                  key={t.menu}
+                  className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
+                >
+                  <h3 className="font-serif text-lg font-medium text-[var(--color-ink)]">
+                    {menu.name}
+                    <span className="ml-3 font-sans text-sm font-normal text-[var(--color-ink-muted)]">
+                      {duration(menu.minutes)} × {t.count}回
+                    </span>
+                  </h3>
+                  <span className="font-serif text-xl font-medium tabular-nums text-[var(--color-ink)]">
+                    {yen(t.price)}
+                  </span>
+                  <p className="mt-1 w-full text-xs text-[var(--color-ink-muted)]">
+                    1回ずつのご利用（{yen(menu.price * t.count)}）より {yen(menu.price * t.count - t.price)} お得です
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+          <p className="mt-6 text-xs text-[var(--color-ink-muted)]">{TICKET_NOTE}</p>
+        </section>
       </div>
 
       <DiagnosisCta />
@@ -167,8 +202,8 @@ export default function MenuPage() {
 }
 
 function MenuItem({ menu: m }: { menu: Menu }) {
-  const withGrotty = categoryOf(m).id !== "head" && !m.contents?.some((c) => c.includes("GROTTY"))
-  const backOption = m.category === "head" ? OPTIONS[0] : undefined
+  const withGrotty = hasGrotty(m) && !m.contents?.some((c) => c.includes("GROTTY"))
+  const backOption = canAddBack(m) ? OPTIONS[0] : undefined
   return (
     <Reveal>
       <article
@@ -194,7 +229,7 @@ function MenuItem({ menu: m }: { menu: Menu }) {
             </p>
           )}
           <h3 className="font-serif text-xl font-medium leading-snug text-[var(--color-ink)] md:text-2xl">
-            {m.name}
+            <MenuName name={m.name} />
           </h3>
           {m.subtitle && (
             <p className="mt-1 font-serif text-[15px] font-medium text-[var(--c)]">{m.subtitle}</p>
@@ -246,19 +281,21 @@ function MenuItem({ menu: m }: { menu: Menu }) {
             </ul>
           </div>
 
-          <div className="mt-5">
-            <p className="text-xs font-medium text-[var(--color-ink-muted)]">期待できること</p>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {m.expect.map((e) => (
-                <li
-                  key={e}
-                  className="rounded-full border border-[var(--c)]/40 bg-[var(--color-bg)] px-3 py-1 text-xs font-medium text-[var(--c)]"
-                >
-                  {e}
-                </li>
-              ))}
-            </ul>
-          </div>
+          {m.expect && (
+            <div className="mt-5">
+              <p className="text-xs font-medium text-[var(--color-ink-muted)]">期待できること</p>
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {m.expect.map((e) => (
+                  <li
+                    key={e}
+                    className="rounded-full border border-[var(--c)]/40 bg-[var(--color-bg)] px-3 py-1 text-xs font-medium text-[var(--c)]"
+                  >
+                    {e}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <aside className="self-start rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5 md:sticky md:top-28">
@@ -268,12 +305,17 @@ function MenuItem({ menu: m }: { menu: Menu }) {
             {m.parts && (
               <p className="mt-3 text-center text-xs font-medium leading-relaxed text-[var(--color-ink)]">{m.parts}</p>
             )}
+            {m.choose && (
+              <p className="mt-1 text-center text-xs text-[var(--color-ink-muted)]">
+                色のついたところから、{m.choose}か所をお選びいただけます
+              </p>
+            )}
           </div>
           <p className="text-sm text-[var(--color-ink-muted)]">{duration(m.minutes)}</p>
           <p className="mt-1 font-serif text-3xl font-medium tabular-nums text-[var(--color-ink)]">
             {priceText(m)}
           </p>
-          <PriceNotes menu={m} />
+          {firstText(m) && <PriceTag>{firstText(m)!}</PriceTag>}
 
           {(withGrotty || backOption) && (
             <dl className="mt-4 space-y-2.5 border-t border-[var(--color-border)] pt-4 text-xs leading-relaxed">
@@ -295,28 +337,40 @@ function MenuItem({ menu: m }: { menu: Menu }) {
           )}
 
           <BookButtons menu={m} />
+
+          {m.longPlan && (
+            <div className="mt-6 border-t border-[var(--color-border)] pt-5">
+              <p className="text-sm text-[var(--color-ink-muted)]">{duration(m.longPlan.minutes)}</p>
+              <p className="mt-1 font-serif text-3xl font-medium tabular-nums text-[var(--color-ink)]">
+                {yen(m.longPlan.price)}
+              </p>
+              {m.longPlan.firstLabel && <PriceTag>{m.longPlan.firstLabel}</PriceTag>}
+              <a
+                href={serviceUrl(m.longPlan.serviceId)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(primaryBtn, "mt-5")}
+              >
+                <span>{duration(m.longPlan.minutes)}コースを予約</span>
+                <ArrowUpRightIcon className="h-4 w-4" />
+              </a>
+            </div>
+          )}
         </aside>
       </article>
     </Reveal>
   )
 }
 
-function PriceNotes({ menu: m }: { menu: Menu }) {
-  const first = firstText(m)
-  const weekday = weekdayText(m)
-  if (!first && !weekday) return null
+function PriceTag({ children }: { children: string }) {
   return (
-    <p className="mt-2 flex flex-wrap gap-1.5 text-xs">
-      {first && (
-        <span style={{ backgroundColor: "var(--c)" }} className="rounded-full px-2.5 py-0.5 font-medium text-white">
-          {first}
-        </span>
-      )}
-      {weekday && (
-        <span style={{ backgroundColor: "var(--c)" }} className="rounded-full px-2.5 py-0.5 font-medium text-white">
-          {weekday}
-        </span>
-      )}
+    <p className="mt-2 text-xs">
+      <span
+        style={{ backgroundColor: "var(--c)" }}
+        className="inline-block rounded-full px-2.5 py-0.5 font-medium text-white"
+      >
+        {children}
+      </span>
     </p>
   )
 }
@@ -351,7 +405,9 @@ function BookButtons({ menu: m }: { menu: Menu }) {
         </a>
       )}
       <a href={squareUrl(m)} target="_blank" rel="noopener noreferrer" className={hasFirst ? secondaryBtn : primaryBtn}>
-        <span>{hasFirst ? "2回目以降の方の予約" : "このメニューを予約"}</span>
+        <span>
+          {hasFirst ? "2回目以降の方の予約" : m.longPlan ? `${duration(m.minutes)}コースを予約` : "このメニューを予約"}
+        </span>
         <ArrowUpRightIcon className="h-4 w-4" />
       </a>
       <p className="pt-1 text-center text-xs text-[var(--color-ink-muted)]">Web予約（Square）が開きます</p>

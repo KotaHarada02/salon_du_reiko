@@ -6,9 +6,10 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { ArrowCounterClockwiseIcon, ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@phosphor-icons/react"
 import { BodyMap } from "@/components/body-map"
 import { LineButton, SquareBookButtons, SubBookingLinks } from "@/components/booking-buttons"
+import { MenuName } from "@/components/menu-name"
 import { DIAGNOSIS_PARTS, DIAGNOSIS_ZONES, menuZones } from "@/lib/body-map"
 import { QUESTIONS, diagnose, lineMessage, type Answers, type Choice, type Question } from "@/lib/diagnosis"
-import { FIRST_NOTE, categoryOf, OPTIONS, firstText, priceText, weekdayText, yen, duration } from "@/lib/salon"
+import { FIRST_NOTE, categoryOf, OPTIONS, firstText, priceText, yen, duration } from "@/lib/salon"
 import { cn } from "@/lib/utils"
 
 type Draft = Partial<Answers>
@@ -267,7 +268,7 @@ function Result({ answers, onReset }: { answers: Answers; onReset: () => void })
           ご予約対象のメニュー：
           <span className="font-medium text-[var(--color-ink)]">
             {chosen.menu.name}
-            {chosen.withBack && "＋背中ほぐし"}
+            {chosen.withBack && `＋${OPTIONS[0].name}`}
           </span>
         </p>
         <SquareBookButtons menu={chosen.menu} withBack={chosen.withBack} />
@@ -302,7 +303,6 @@ function Result({ answers, onReset }: { answers: Answers; onReset: () => void })
 function PriceLine({ choice, large }: { choice: Choice; large?: boolean }) {
   const { menu } = choice
   const first = firstText(menu)
-  const weekday = weekdayText(menu)
   return (
     <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 tabular-nums">
       {menu.firstPrice ? (
@@ -322,15 +322,10 @@ function PriceLine({ choice, large }: { choice: Choice; large?: boolean }) {
               {first}
             </span>
           )}
-          {weekday && (
-            <span className="rounded-full bg-[var(--color-accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-accent)]">
-              {weekday}
-            </span>
-          )}
         </>
       )}
       {choice.withBack && (
-        <span className="text-xs text-[var(--color-ink-muted)]">＋背中ほぐし {yen(OPTIONS[0].price)}</span>
+        <span className="text-xs text-[var(--color-ink-muted)]">＋{OPTIONS[0].name} {yen(OPTIONS[0].price)}</span>
       )}
     </div>
   )
@@ -361,7 +356,7 @@ function MainCard({ choice, isBest, highlightFirst }: { choice: Choice; isBest: 
       <div className="grid gap-5 sm:grid-cols-[1fr_190px] sm:gap-6">
         <div className="min-w-0">
           <h3 className="mt-3 font-serif text-xl font-medium leading-snug text-[var(--color-ink)] md:text-2xl">
-            {menu.name}
+            <MenuName name={menu.name} />
           </h3>
           {choice.withBack && (
             <p className="mt-1 text-sm font-medium text-[var(--color-accent)]">
@@ -415,8 +410,8 @@ function AltCard({ choice, isBest, cheaper, onChoose }: { choice: Choice; isBest
           )}
         </div>
         <p className="mt-2.5 text-[15px] font-medium leading-snug text-[var(--color-ink)]">
-          {menu.name}
-          {choice.withBack && <span className="text-xs font-normal text-[var(--color-ink-muted)]">＋背中ほぐし</span>}
+          <MenuName name={menu.name} />
+          {choice.withBack && <span className="inline-block text-xs font-normal text-[var(--color-ink-muted)]">＋{OPTIONS[0].name}</span>}
         </p>
         <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
           {duration(choice.minutes)}

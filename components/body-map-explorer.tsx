@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from "react"
 import { CaretRightIcon, CheckIcon } from "@phosphor-icons/react"
 import { BodyMap } from "@/components/body-map"
+import { MenuName } from "@/components/menu-name"
 import { PARTS, menusCovering } from "@/lib/body-map"
 import { OPTIONS, categoryOf, duration, priceText, yen, type Menu } from "@/lib/salon"
 import { cn } from "@/lib/utils"
@@ -10,8 +11,9 @@ import { cn } from "@/lib/utils"
 /** 全身図か部位名を押して、そこをケアできるコースを探す */
 export function BodyMapExplorer() {
   const [selected, setSelected] = useState<string[]>([])
-  const zones = PARTS.filter((p) => selected.includes(p.id)).flatMap((p) => p.zones)
-  const results = selected.length > 0 ? menusCovering(zones) : []
+  const parts = PARTS.filter((p) => selected.includes(p.id))
+  const zones = parts.flatMap((p) => p.zones)
+  const results = selected.length > 0 ? menusCovering(parts) : []
 
   const toggle = (id: string) =>
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
@@ -107,10 +109,17 @@ function ResultLink({ menu, withBack }: { menu: Menu; withBack: boolean }) {
         aria-hidden="true"
       />
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium leading-snug text-[var(--color-ink)]">{menu.name}</span>
+        <span className="block text-sm font-medium leading-snug text-[var(--color-ink)]">
+          <MenuName name={menu.name} />
+        </span>
         {withBack && (
           <span className="mt-0.5 block text-xs font-medium text-[var(--color-accent)]">
             ＋{back.name}（{back.minutes}分 {yen(back.price)}）を追加
+          </span>
+        )}
+        {menu.choose && (
+          <span className="mt-0.5 block text-xs text-[var(--color-ink-muted)]">
+            {menu.choose}か所を選べるコース
           </span>
         )}
         {menu.referralOnly && (
@@ -124,6 +133,11 @@ function ResultLink({ menu, withBack }: { menu: Menu; withBack: boolean }) {
         <span className="block text-xs text-[var(--color-ink-muted)]">
           {duration(menu.minutes + (withBack ? back.minutes : 0))}
         </span>
+        {menu.longPlan && (
+          <span className="block text-xs text-[var(--color-ink-muted)]">
+            {duration(menu.longPlan.minutes)} {yen(menu.longPlan.price)}
+          </span>
+        )}
       </span>
       <CaretRightIcon className="h-4 w-4 shrink-0 text-[var(--color-ink-muted)] transition-transform group-hover:translate-x-0.5" />
     </a>

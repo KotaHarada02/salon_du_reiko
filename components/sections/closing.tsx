@@ -4,7 +4,7 @@ import { DiagnosisButton } from "@/components/diagnosis-cta"
 import { Reveal } from "@/components/motion-reveal"
 import { MENUS, SALON, yen } from "@/lib/salon"
 
-const OFFERS = [MENUS["stem-facial"], MENUS["head-spa"]]
+const OFFERS = Object.values(MENUS).filter((m) => m.firstPrice)
 
 export function Closing() {
   return (

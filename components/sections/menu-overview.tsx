@@ -2,8 +2,23 @@ import Link from "next/link"
 import type { CSSProperties } from "react"
 import { ArrowRightIcon, CaretRightIcon } from "@phosphor-icons/react/ssr"
 import { DiagnosisButton } from "@/components/diagnosis-cta"
+import { MenuName } from "@/components/menu-name"
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion-reveal"
-import { CATEGORIES, firstText, menusIn, priceText, weekdayText, duration } from "@/lib/salon"
+import {
+  CATEGORIES,
+  FIRST_NOTE,
+  FOOT_NOTE,
+  GROTTY_NOTE,
+  OPTIONS,
+  PRICE_NOTE,
+  duration,
+  firstText,
+  menusIn,
+  priceText,
+  yen,
+} from "@/lib/salon"
+
+const option = OPTIONS[0]
 
 export function MenuOverview() {
   return (
@@ -15,7 +30,7 @@ export function MenuOverview() {
               整えたいところから選ぶ
             </h2>
             <p className="mt-1.5 text-sm text-[var(--color-ink-muted)]">
-              料金はすべて税込です。初回限定価格もご用意しています。
+              {PRICE_NOTE}初回限定価格もご用意しています。
             </p>
           </div>
           <DiagnosisButton href="#diagnosis" label="迷ったら30秒診断" className="w-full sm:w-auto md:self-auto" />
@@ -45,7 +60,6 @@ export function MenuOverview() {
               <div className="divide-y divide-[var(--color-border)]">
                 {menusIn(cat.id).map((m) => {
                   const first = firstText(m)
-                  const weekday = weekdayText(m)
                   return (
                     <RevealItem key={m.id}>
                       <Link
@@ -54,7 +68,7 @@ export function MenuOverview() {
                       >
                         <div className="min-w-0">
                           <span className="block text-[15px] font-medium text-[var(--color-ink)] transition-colors group-hover:text-[var(--color-accent)]">
-                            {m.name}
+                            <MenuName name={m.name} />
                             {m.popular && (
                               <span className="ml-2 inline-block rounded-full bg-[var(--color-warm-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-warm)]">
                                 {m.popular}
@@ -73,13 +87,13 @@ export function MenuOverview() {
                               {priceText(m)}
                             </span>
                             {first && (
-                              <span className="block text-[11px] font-medium text-[var(--color-warm)]">
+                              <span className="ml-auto block max-w-[84px] text-[11px] font-medium leading-snug text-[var(--color-warm)] sm:max-w-none">
                                 {first}
                               </span>
                             )}
-                            {weekday && (
-                              <span className="block text-[11px] font-medium text-[var(--color-accent)]">
-                                {weekday}
+                            {m.longPlan && (
+                              <span className="block text-[11px] text-[var(--color-ink-muted)]">
+                                {duration(m.longPlan.minutes)} {yen(m.longPlan.price)}
                               </span>
                             )}
                           </div>
@@ -96,7 +110,10 @@ export function MenuOverview() {
 
         <Reveal className="mt-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <p className="max-w-2xl text-xs leading-relaxed text-[var(--color-ink-muted)]">
-            初回価格は、はじめてご来店の方が対象です。ヘッドスパ以外のコースには、導入機器 GROTTY PRO の全身照射が付きます。どのコースも、施術の前後に足のマッサージが少し付きます。オプション「背中ほぐし」（15分 ¥3,000）も追加できます。
+            {FIRST_NOTE}
+            {GROTTY_NOTE}
+            {FOOT_NOTE}
+            オプション「{option.name}」（{option.minutes}分 {yen(option.price)}）も追加できます。お得な3回券もあります。
           </p>
           <Link
             href="/menu"

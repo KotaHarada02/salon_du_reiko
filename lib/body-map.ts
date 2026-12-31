@@ -40,16 +40,19 @@ const BODY: ZoneId[] = ["head", "neck_shoulder", "decollete", "arms", "torso", .
  */
 const MENU_ZONES: Record<MenuId, ZoneId[]> = {
   "stem-facial": ["head", "face", "neck_shoulder", "decollete"],
-  "stem-facial-back": ["head", "face", "neck_shoulder", "decollete", ...BACK],
+  "stem-facial-luxury": ["head", "face", "neck_shoulder", "decollete"],
+  "anniversary-facial": ["head", "face", "neck_shoulder", "decollete"],
   "mens-facial": ["face"],
-  "body-best": ["head", "decollete", ...BACK, "legs"],
   "body-happy": BODY,
+  // この中から3か所を選ぶコース。図には選べる部位をすべて塗る
+  "body-best": ["head", "face", "decollete", ...BACK, "legs"],
+  "body-weekday": BODY,
   "head-spa": ["head", "neck_shoulder", "upper_back"],
   joka: ["face", ...BODY],
   senju: BODY,
 }
 
-/** メニューの施術部位。withBack は「背中ほぐし」を足したとき */
+/** メニューの施術部位。withBack は「背中オイルほぐし」を足したとき */
 export const menuZones = (menu: Menu, { withBack = false } = {}): ZoneId[] =>
   withBack ? [...new Set([...MENU_ZONES[menu.id], ...BACK])] : MENU_ZONES[menu.id]
 
@@ -85,16 +88,22 @@ export const DIAGNOSIS_PARTS: MapPart[] = [
 
 const backOptionMenus: string[] = diagnosis.coverage.back_option.menus
 
-/** 選んだ部位をすべてケアできるメニュー。「背中ほぐし」を足せば届くものも含める。ご紹介限定は最後に並べる */
-export function menusCovering(zones: ZoneId[]) {
+/** 「背中オイルほぐし」を追加できるメニューか */
+export const canAddBack = (menu: Menu) => backOptionMenus.includes(menu.id)
+
+/** 選んだ部位をすべてケアできるメニュー。「背中オイルほぐし」を足せば届くものも含める。ご紹介限定は最後に並べる */
+export function menusCovering(parts: MapPart[]) {
+  const zones = parts.flatMap((p) => p.zones)
   const covers = (menu: Menu, withBack: boolean) => {
+    // 箇所を選ぶコースは、選べる数を超えたら対象外
+    if (menu.choose && parts.length > menu.choose) return false
     const covered = menuZones(menu, { withBack })
     return zones.every((z) => covered.includes(z))
   }
   return Object.values(MENUS)
     .flatMap((menu) => {
       if (covers(menu, false)) return [{ menu, withBack: false }]
-      if (backOptionMenus.includes(menu.id) && covers(menu, true)) return [{ menu, withBack: true }]
+      if (canAddBack(menu) && covers(menu, true)) return [{ menu, withBack: true }]
       return []
     })
     .sort((a, b) => Number(a.menu.referralOnly ?? false) - Number(b.menu.referralOnly ?? false))
