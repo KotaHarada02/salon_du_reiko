@@ -1,6 +1,6 @@
 "use client"
 
-import { motion, useReducedMotion, type Variants } from "framer-motion"
+import { MotionConfig, motion, type Variants } from "framer-motion"
 import type { CSSProperties, ReactNode } from "react"
 
 const revealVariants: Variants = {
@@ -19,6 +19,8 @@ const groupVariants: Variants = {
   },
 }
 
+// 端末の「視差効果を減らす」がオンのときは、MotionConfig が移動だけを止める。
+// ここで別の要素に切り替えると、書き出した HTML の opacity: 0 が残って中身が見えなくなる
 export function Reveal({
   children,
   className,
@@ -28,52 +30,40 @@ export function Reveal({
   className?: string
   delay?: number
 }) {
-  const reduced = useReducedMotion()
-  if (reduced) {
-    return <div className={className}>{children}</div>
-  }
   return (
-    <motion.div
-      variants={revealVariants}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: "0px 0px -40px 0px" }}
-      transition={{ delay }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <MotionConfig reducedMotion="user">
+      <motion.div
+        variants={revealVariants}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, margin: "0px 0px -40px 0px" }}
+        transition={{ delay }}
+        className={className}
+      >
+        {children}
+      </motion.div>
+    </MotionConfig>
   )
 }
 
 export function RevealGroup({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
-  const reduced = useReducedMotion()
-  if (reduced) {
-    return (
-      <div style={style} className={className}>
-        {children}
-      </div>
-    )
-  }
   return (
-    <motion.div
-      style={style}
-      variants={groupVariants}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: "0px 0px -40px 0px" }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <MotionConfig reducedMotion="user">
+      <motion.div
+        style={style}
+        variants={groupVariants}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, margin: "0px 0px -40px 0px" }}
+        className={className}
+      >
+        {children}
+      </motion.div>
+    </MotionConfig>
   )
 }
 
 export function RevealItem({ children, className }: { children: ReactNode; className?: string }) {
-  const reduced = useReducedMotion()
-  if (reduced) {
-    return <div className={className}>{children}</div>
-  }
   return (
     <motion.div variants={revealVariants} className={className}>
       {children}

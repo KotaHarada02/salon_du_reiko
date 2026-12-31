@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { ArrowRightIcon, SparkleIcon, ChatCircleDotsIcon } from "@phosphor-icons/react/ssr"
-import { BOOKING, OWNER, SALON, bookingHref } from "@/lib/salon"
+import { BOOKING, MENUS, OWNER, SALON, bookingHref, yen } from "@/lib/salon"
+
+const first = MENUS["stem-facial"]
 
 export function Hero() {
   return (
@@ -91,7 +93,7 @@ export function Hero() {
             <div className="rounded-xl bg-[var(--color-surface)] px-2 py-2 border border-[var(--color-border)]/70">
               <dt className="text-[10px] text-[var(--color-ink-muted)] sm:text-xs">初回フェイシャル</dt>
               <dd className="mt-0.5 font-serif text-xs font-medium tabular-nums text-[var(--color-ink)] sm:text-sm">
-                90分 ¥9,900
+                {first.minutes}分 {yen(first.firstPrice!)}
               </dd>
             </div>
             <div className="rounded-xl bg-[var(--color-surface)] px-2 py-2 border border-[var(--color-border)]/70">

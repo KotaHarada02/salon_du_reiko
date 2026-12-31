@@ -1,12 +1,15 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useRef, useState, type CSSProperties } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { ArrowCounterClockwiseIcon, ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@phosphor-icons/react"
+import { BodyMap } from "@/components/body-map"
 import { LineButton, SquareBookButtons, SubBookingLinks } from "@/components/booking-buttons"
+import { MenuName } from "@/components/menu-name"
+import { DIAGNOSIS_PARTS, DIAGNOSIS_ZONES, menuZones } from "@/lib/body-map"
 import { QUESTIONS, diagnose, lineMessage, type Answers, type Choice, type Question } from "@/lib/diagnosis"
-import { FIRST_NOTE, categoryOf, OPTIONS, firstText, priceText, weekdayText, yen, duration } from "@/lib/salon"
+import { FIRST_NOTE, categoryOf, OPTIONS, firstText, priceText, yen, duration } from "@/lib/salon"
 import { cn } from "@/lib/utils"
 
 type Draft = Partial<Answers>
@@ -129,7 +132,11 @@ function QuestionView({
   const multi = question.type === "multi"
   const value = answers[question.id]
   const selected = (Array.isArray(value) ? value : [value]).filter(Boolean) as string[]
-  const grid = question.options.length >= 5 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2"
+  const withMap = question.id === "parts"
+  const grid = question.options.length >= 5 && !withMap ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2"
+
+  // 「からだ全体」を選んでいる間は、顔以外のどこを押しても「からだ全体」の選択を外す
+  const pressPart = (id: string) => onToggle(id !== "face" && selected.includes("body") ? "body" : id)
 
   return (
     <fieldset>
@@ -138,46 +145,62 @@ function QuestionView({
       </legend>
       {question.sub && <p className="mt-1 text-xs text-[var(--color-ink-muted)]">{question.sub}</p>}
 
-      <div className={cn("mt-4 grid gap-2.5 sm:gap-3", grid)}>
-        {question.options.map((opt) => {
-          const active = selected.includes(opt.id)
-          return (
-            <button
-              key={opt.id}
-              type="button"
-              aria-pressed={multi ? active : undefined}
-              onClick={() => (multi ? onToggle(opt.id) : onChoose(opt.id))}
-              className={cn(
-                "relative flex min-h-[64px] touch-manipulation flex-col items-start justify-center rounded-2xl border px-3.5 py-3 text-left transition-[background-color,border-color,transform] duration-150 sm:min-h-[68px] sm:px-4 sm:py-3.5",
-                "hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]/50 active:scale-[0.99]",
-                active
-                  ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)]"
-                  : "border-[var(--color-border)] bg-[var(--color-surface)]",
-              )}
-            >
-              {multi && (
-                <span
-                  className={cn(
-                    "absolute right-2.5 top-2.5 flex h-4 w-4 items-center justify-center rounded-full border transition-colors sm:right-3.5 sm:top-3.5 sm:h-5 sm:w-5",
-                    active
-                      ? "border-[var(--color-accent)] bg-[var(--color-accent)] text-white"
-                      : "border-[var(--color-border)] bg-white",
-                  )}
-                >
-                  {active && <CheckIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3" weight="bold" />}
+      <div className={cn("mt-4", withMap && "grid gap-4 sm:grid-cols-[1fr_220px]")}>
+        <div className={cn("grid gap-2.5 sm:gap-3", grid)}>
+          {question.options.map((opt) => {
+            const active = selected.includes(opt.id)
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={multi ? active : undefined}
+                onClick={() => (multi ? onToggle(opt.id) : onChoose(opt.id))}
+                className={cn(
+                  "relative flex min-h-[64px] touch-manipulation flex-col items-start justify-center rounded-2xl border px-3.5 py-3 text-left transition-[background-color,border-color,transform] duration-150 sm:min-h-[68px] sm:px-4 sm:py-3.5",
+                  "hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]/50 active:scale-[0.99]",
+                  active
+                    ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)]"
+                    : "border-[var(--color-border)] bg-[var(--color-surface)]",
+                )}
+              >
+                {multi && (
+                  <span
+                    className={cn(
+                      "absolute right-2.5 top-2.5 flex h-4 w-4 items-center justify-center rounded-full border transition-colors sm:right-3.5 sm:top-3.5 sm:h-5 sm:w-5",
+                      active
+                        ? "border-[var(--color-accent)] bg-[var(--color-accent)] text-white"
+                        : "border-[var(--color-border)] bg-white",
+                    )}
+                  >
+                    {active && <CheckIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3" weight="bold" />}
+                  </span>
+                )}
+                <span className={cn("block text-sm font-medium leading-snug text-[var(--color-ink)] sm:text-[15px]", multi && "pr-5")}>
+                  {opt.label}
                 </span>
-              )}
-              <span className={cn("block text-sm font-medium leading-snug text-[var(--color-ink)] sm:text-[15px]", multi && "pr-5")}>
-                {opt.label}
-              </span>
-              {opt.sub && (
-                <span className="mt-0.5 block text-[11px] leading-snug text-[var(--color-ink-muted)] sm:mt-1 sm:text-xs">
-                  {opt.sub}
-                </span>
-              )}
-            </button>
-          )
-        })}
+                {opt.sub && (
+                  <span className="mt-0.5 block text-[11px] leading-snug text-[var(--color-ink-muted)] sm:mt-1 sm:text-xs">
+                    {opt.sub}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+        {withMap && (
+          <div
+            style={{ "--c": "var(--color-accent)" } as CSSProperties}
+            className="flex flex-col justify-center rounded-2xl bg-[var(--color-bg)] px-4 py-4"
+          >
+            <BodyMap
+              zones={selected.flatMap((id) => DIAGNOSIS_ZONES[id] ?? [])}
+              parts={DIAGNOSIS_PARTS}
+              onPress={pressPart}
+              className="max-w-[190px]"
+            />
+            <p className="mt-2 text-center text-[11px] text-[var(--color-ink-muted)]">図を押しても選べます</p>
+          </div>
+        )}
       </div>
 
       {multi && (
@@ -245,7 +268,7 @@ function Result({ answers, onReset }: { answers: Answers; onReset: () => void })
           ご予約対象のメニュー：
           <span className="font-medium text-[var(--color-ink)]">
             {chosen.menu.name}
-            {chosen.withBack && "＋背中ほぐし"}
+            {chosen.withBack && `＋${OPTIONS[0].name}`}
           </span>
         </p>
         <SquareBookButtons menu={chosen.menu} withBack={chosen.withBack} />
@@ -280,7 +303,6 @@ function Result({ answers, onReset }: { answers: Answers; onReset: () => void })
 function PriceLine({ choice, large }: { choice: Choice; large?: boolean }) {
   const { menu } = choice
   const first = firstText(menu)
-  const weekday = weekdayText(menu)
   return (
     <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 tabular-nums">
       {menu.firstPrice ? (
@@ -300,15 +322,10 @@ function PriceLine({ choice, large }: { choice: Choice; large?: boolean }) {
               {first}
             </span>
           )}
-          {weekday && (
-            <span className="rounded-full bg-[var(--color-accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-accent)]">
-              {weekday}
-            </span>
-          )}
         </>
       )}
       {choice.withBack && (
-        <span className="text-xs text-[var(--color-ink-muted)]">＋背中ほぐし {yen(OPTIONS[0].price)}</span>
+        <span className="text-xs text-[var(--color-ink-muted)]">＋{OPTIONS[0].name} {yen(OPTIONS[0].price)}</span>
       )}
     </div>
   )
@@ -318,7 +335,10 @@ function MainCard({ choice, isBest, highlightFirst }: { choice: Choice; isBest: 
   const { menu } = choice
   const category = categoryOf(menu)
   return (
-    <div className="mt-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5 md:p-6">
+    <div
+      style={{ "--c": category.color } as CSSProperties}
+      className="mt-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5 md:p-6"
+    >
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="rounded-full bg-[var(--color-accent)] px-3 py-0.5 font-medium text-white">
           {isBest ? "いちばんのおすすめ" : "選択中のメニュー"}
@@ -333,24 +353,29 @@ function MainCard({ choice, isBest, highlightFirst }: { choice: Choice; isBest: 
         )}
       </div>
 
-      <h3 className="mt-3 font-serif text-xl font-medium leading-snug text-[var(--color-ink)] md:text-2xl">
-        {menu.name}
-      </h3>
-      {choice.withBack && (
-        <p className="mt-1 text-sm font-medium text-[var(--color-accent)]">
-          ＋ {OPTIONS[0].name}（{OPTIONS[0].minutes}分 {yen(OPTIONS[0].price)}）
-        </p>
-      )}
+      <div className="grid gap-5 sm:grid-cols-[1fr_190px] sm:gap-6">
+        <div className="min-w-0">
+          <h3 className="mt-3 font-serif text-xl font-medium leading-snug text-[var(--color-ink)] md:text-2xl">
+            <MenuName name={menu.name} />
+          </h3>
+          {choice.withBack && (
+            <p className="mt-1 text-sm font-medium text-[var(--color-accent)]">
+              ＋ {OPTIONS[0].name}（{OPTIONS[0].minutes}分 {yen(OPTIONS[0].price)}）
+            </p>
+          )}
 
-      <div className="mt-3 space-y-1.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-        {choice.reasons.map((line) => (
-          <p key={line}>{line}</p>
-        ))}
+          <div className="mt-3 space-y-1.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+            {choice.reasons.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-[var(--color-ink-muted)]">
+            {duration(choice.minutes)}
+            {menu.parts && ` ／ ${menu.parts}${choice.withBack ? "・背中" : ""}`}
+          </p>
+        </div>
+        <BodyMap zones={menuZones(menu, choice)} className="max-w-[190px] sm:mt-3" />
       </div>
-      <p className="mt-3 text-xs text-[var(--color-ink-muted)]">
-        {duration(choice.minutes)}
-        {menu.parts && ` ／ ${menu.parts}`}
-      </p>
 
       <div className="mt-4 border-t border-[var(--color-border)] pt-4">
         <PriceLine choice={choice} large={highlightFirst || !menu.firstPrice} />
@@ -385,8 +410,8 @@ function AltCard({ choice, isBest, cheaper, onChoose }: { choice: Choice; isBest
           )}
         </div>
         <p className="mt-2.5 text-[15px] font-medium leading-snug text-[var(--color-ink)]">
-          {menu.name}
-          {choice.withBack && <span className="text-xs font-normal text-[var(--color-ink-muted)]">＋背中ほぐし</span>}
+          <MenuName name={menu.name} />
+          {choice.withBack && <span className="inline-block text-xs font-normal text-[var(--color-ink-muted)]">＋{OPTIONS[0].name}</span>}
         </p>
         <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
           {duration(choice.minutes)}

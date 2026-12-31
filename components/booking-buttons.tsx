@@ -121,7 +121,7 @@ export function SquareBookButtons({ menu, withBack, className }: { menu: Menu; w
       )}
       <p className="mt-2.5 text-xs leading-relaxed text-[var(--color-ink-muted)]">
         Square の予約ページが、このメニューを選んだ状態で開きます。「追加」を押して日時を選んでください。
-        {withBack && `背中ほぐしを付ける場合は、「${OPTIONS[0].squareName}」（${yen(OPTIONS[0].price)}）も追加してください。`}
+        {withBack && `${OPTIONS[0].name}を付ける場合は、「${OPTIONS[0].squareName}」（${yen(OPTIONS[0].price)}）も追加してください。`}
       </p>
     </div>
   )

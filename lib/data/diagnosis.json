@@ -1,16 +1,18 @@
 {
   "meta": {
-    "version": "3.0",
-    "updated": "2026-09-25",
+    "version": "4.0",
+    "updated": "2026-12-31",
     "title": "30秒メニュー診断",
     "summary": "年代・悩み・ケアしたい部位・来店の目的から、悩みに合うメニューを点数で選ぶ。menu_id は lib/salon.ts の MENUS と同じ。サイトの診断はこのファイルを直接読み込んで動く。",
     "how_it_works": [
-      "Q3 で選んだ部位を、すべてカバーするメニューだけを候補にする（coverage）。背中は『背中ほぐし』を足してカバーできるメニューもある",
+      "Q3 で選んだ部位を、すべてカバーするメニューだけを候補にする（coverage）。背中は『背中オイルほぐし』を足してカバーできるメニューもある",
+      "BODYいいとこどりは5か所から3か所を選ぶコースなので、選んだ部位が3つまでのときだけ候補にする（lib/salon.ts の choose）",
       "候補の中で、Q1・Q2・Q4 の回答ごとに点数を足す。選んでいない部位まで含む大きなコースは、余分な部位ごとに extra_part_penalty を引く",
       "いちばん点数の高いメニューをおすすめにする。同点のときは tie_break の順（初回価格のある、入りやすいメニューを優先）",
       "1つでカバーできる候補がないとき（顔とからだ全体を両方選んだとき）は fallback を使う",
       "結果画面では、いちばんのおすすめに加えて rules.alternatives の数だけ別のコースを出す。1位より安いコースを必ず1つ含める",
-      "どのコースも、施術の前後に足のマッサージが少し付く。そのため脚は部位の選択肢に入れない"
+      "どのコースも、施術の前後に足のマッサージが少し付く。そのため脚は部位の選択肢に入れない",
+      "3周年限定は期間限定のため、診断には出さない（メニューページにだけ載せる）"
     ]
   },
   "questions": [
@@ -141,21 +143,22 @@
       },
       "40s": {
         "stem-facial": 1,
-        "stem-facial-back": 1
+        "stem-facial-luxury": 1
       },
       "50s": {
-        "stem-facial-back": 1,
+        "stem-facial-luxury": 1,
         "head-spa": 1
       },
       "60s": {
         "head-spa": 1,
-        "body-best": 1
+        "body-best": 1,
+        "body-weekday": 1
       }
     },
     "concerns": {
       "skin": {
         "stem-facial": 3,
-        "stem-facial-back": 3,
+        "stem-facial-luxury": 3,
         "head-spa": 1,
         "joka": 1
       },
@@ -163,38 +166,42 @@
         "head-spa": 2,
         "body-best": 2,
         "body-happy": 2,
-        "stem-facial-back": 1,
+        "stem-facial-luxury": 1,
         "senju": 1,
-        "joka": 1
+        "joka": 1,
+        "body-weekday": 2
       },
       "cold_swelling": {
         "body-happy": 3,
         "body-best": 2,
         "senju": 1,
-        "joka": 1
+        "joka": 1,
+        "body-weekday": 2
       },
       "relax": {
         "senju": 2,
         "body-happy": 2,
         "body-best": 1,
         "stem-facial": 1,
-        "joka": 2
+        "joka": 2,
+        "body-weekday": 1
       }
     },
     "purpose": {
       "trial": {
         "stem-facial": 2,
         "head-spa": 2,
-        "body-best": 2
+        "body-best": 2,
+        "body-weekday": 2
       },
       "event": {
-        "stem-facial-back": 3,
+        "stem-facial-luxury": 3,
         "stem-facial": 1,
         "body-happy": 3,
         "joka": 1
       },
       "reward": {
-        "stem-facial-back": 2,
+        "stem-facial-luxury": 2,
         "body-happy": 2,
         "senju": 5,
         "joka": 3
@@ -202,14 +209,16 @@
       "maintenance": {
         "stem-facial": 2,
         "head-spa": 1,
-        "body-best": 3
+        "body-best": 3,
+        "body-weekday": 3
       }
     },
     "tie_break": [
       "stem-facial",
       "head-spa",
+      "body-weekday",
       "body-best",
-      "stem-facial-back",
+      "stem-facial-luxury",
       "body-happy",
       "senju",
       "joka"
@@ -232,9 +241,10 @@
       ]
     },
     "notices": {
-      "senju": "お日にち限定のメニューです。実施日は公式LINEでお問い合わせください。",
-      "body-best": "平日は ¥13,800 でお受けいただけます。",
-      "body-happy": "平日は ¥17,800 でお受けいただけます。"
+      "senju": "お日にち限定のメニューです。実施日は公式LINEでお問い合わせください。90分（¥22,000）もお選びいただけます。",
+      "body-best": "フェイシャル・フット・デコルテ・背中・ヘッドの中から3か所をお選びいただけます。",
+      "body-weekday": "平日（水・木・金）限定のコースです。日曜にご来店の方は、BODY幸せ全身コース（80分 ¥17,800）をお選びください。",
+      "body-happy": "平日（水・木・金）にご来店いただける方は、BODY平日限定（75分 ¥13,800）もお選びいただけます。"
     },
     "alternatives": {
       "note": "結果画面に、いちばんのおすすめとは別に出すコースの数。部位をカバーするメニューを優先し、足りなければ点数の高い順に足す。1位より安いコースが入っていなければ、2つ目をいちばん点数の高い安いコースに差し替える（高いコースだけが並んで身構えないように）",
@@ -265,17 +275,17 @@
     },
     "menus": {
       "stem-facial": {
-        "reason": "お顔だけでなく、首肩・デコルテ・ヘッドまで90分でケアします。いちばん人気のメニューです。",
+        "reason": "お顔だけでなく、首肩・デコルテ・ヘッドまで80分でケアします。いちばん人気のメニューです。",
         "matched": {
           "skin": "GROTTY PRO とヒト幹細胞培養上清液で、気になるお肌をじっくりケアします。",
           "stiffness": "首肩とヘッドもメニューに含まれています。"
         }
       },
-      "stem-facial-back": {
-        "reason": "冷凍ヒト幹細胞培養上清液を使う、110分の特別コースです。お顔に加えて背中までケアします。",
+      "stem-facial-luxury": {
+        "reason": "冷凍ヒト幹細胞培養上清液を使う、90分のプレミアムフェイシャルです。お顔・首肩・デコルテ・ヘッドをひとつながりで整えます。",
         "matched": {
           "skin": "冷凍ヒト幹細胞培養上清液で、お肌をじっくりケアしたい方に。",
-          "stiffness": "首肩から背中まで、こりやすいところをまとめてほぐします。"
+          "stiffness": "首肩とヘッドも、時間をかけてほぐします。"
         }
       },
       "head-spa": {
@@ -286,18 +296,18 @@
         }
       },
       "body-best": {
-        "reason": "背中・脚（両面）・デコルテ・ヘッドを中心に、80分でお疲れが溜まりやすいところをしっかりトリートメントします。",
+        "reason": "フェイシャル・フット・デコルテ・背中・ヘッドから3か所を選んで、70分で集中してオイルでほぐします。",
         "matched": {
-          "stiffness": "背中やデコルテなど、疲れがたまりやすいところをまとめてほぐします。",
-          "cold_swelling": "脚（両面）もしっかりケアするので、脚のだるさが気になる方に。"
+          "stiffness": "背中やデコルテなど、疲れがたまりやすいところを選べます。",
+          "cold_swelling": "フットを選べば、脚のだるさが気になる方にも。"
         }
       },
       "body-happy": {
-        "reason": "GROTTY PRO の全身照射と全身オイルトリートメント、ヘッドケアで、頭の先から足先まで整える100分のコースです。BODY人気No.1です。",
+        "reason": "GROTTY PRO の全身照射と全身オイルトリートメント、ヘッドケアで、頭の先から足先まで整える80分のコースです。BODY人気No.1です。",
         "matched": {
           "cold_swelling": "時間をかけて、からだ全体をオイルトリートメントでほぐします。",
           "stiffness": "冷えやこりがつらい方、時間をかけて癒されたい方に。",
-          "relax": "100分かけて、ゆっくり癒される時間です。"
+          "relax": "80分かけて、ゆっくり癒される時間です。"
         }
       },
       "senju": {
@@ -308,11 +318,19 @@
         }
       },
       "joka": {
-        "reason": "ヒト幹細胞美容と深い癒しを融合した、最高峰のトータルケアです。ヒト幹細胞フェイシャル・全身オイルトリートメント・ヘッドケアを150分で行います。",
+        "reason": "ヒト幹細胞美容と深い癒しを融合した、最高峰のトータルケアです。ヒト幹細胞フェイシャル・全身オイルトリートメント・ヘッドケアを120分で行います。",
         "matched": {
           "skin": "ヒト幹細胞のフェイシャルで、お肌をじっくりケアします。",
           "stiffness": "日々の疲れやこりを、全身オイルトリートメントでほぐします。",
           "relax": "特別なご褒美時間が欲しい方に。"
+        }
+      },
+      "body-weekday": {
+        "reason": "GROTTY PRO の全身照射と全身オイルトリートメント、ヘッドケアを75分で行う、平日だけのお得な全身コースです。",
+        "matched": {
+          "cold_swelling": "からだ全体をオイルトリートメントでほぐします。",
+          "stiffness": "こりや疲れを、頭から足先までまとめてほぐします。",
+          "relax": "全身をゆだねて、ゆっくりお休みいただけます。"
         }
       }
     },
@@ -339,10 +357,10 @@
     "foot_note": "どのコースも、施術の前後に足のマッサージが少し付きます。"
   },
   "open_questions": [
-    "BODYいいとこどりコースの『背中・脚（両面）・デコルテ・ヘッド』に首・肩が含まれるか（いまは含まないと仮定）"
+    "BODYいいとこどりコースの『フット』が脚全体か、足首から下か（いまは脚全体と仮定）"
   ],
   "coverage": {
-    "note": "各メニューがカバーする部位。body は『からだ全体（顔以外）』",
+    "note": "各メニューがカバーする部位。body は『からだ全体（顔以外）』。BODYいいとこどりはフェイシャルも選べるが、オイルのほぐしなので face に入れない（顔を選んだ方にはヒト幹細胞フェイシャルを案内する）",
     "menus": {
       "head-spa": [
         "head",
@@ -354,18 +372,16 @@
         "neck_shoulder",
         "decollete"
       ],
-      "stem-facial-back": [
+      "stem-facial-luxury": [
         "face",
         "head",
         "neck_shoulder",
-        "decollete",
-        "back"
+        "decollete"
       ],
       "body-best": [
         "head",
         "decollete",
-        "back",
-        "body"
+        "back"
       ],
       "body-happy": [
         "head",
@@ -388,13 +404,21 @@
         "decollete",
         "back",
         "body"
+      ],
+      "body-weekday": [
+        "head",
+        "neck_shoulder",
+        "decollete",
+        "back",
+        "body"
       ]
     },
     "back_option": {
-      "note": "背中ほぐし（15分）を足すと背中もカバーできるメニュー",
+      "note": "背中オイルほぐし（20分）を足すと背中もカバーできるメニュー",
       "menus": [
-        "head-spa",
-        "stem-facial"
+        "stem-facial",
+        "stem-facial-luxury",
+        "head-spa"
       ],
       "part": "back"
     },
@@ -402,7 +426,7 @@
     "fallback": {
       "note": "1つでカバーできるメニューがないときに使う（浄華コースが顔とからだ全体の両方をカバーするので、いまは使われない）",
       "candidates": [
-        "stem-facial-back",
+        "stem-facial-luxury",
         "body-happy"
       ],
       "notice": "お顔とからだ全体を1回でケアするコースはありません。組み合わせは公式LINEでご相談ください。"

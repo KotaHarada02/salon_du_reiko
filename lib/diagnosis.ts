@@ -18,7 +18,7 @@ export type Choice = {
   menu: Menu
   withBack: boolean
   minutes: number
-  /** 通常価格（背中ほぐし込み） */
+  /** 通常価格（背中オイルほぐし込み） */
   price: number
   reasons: string[]
   notices: string[]
@@ -41,11 +41,14 @@ const add = (total: Map<string, number>, table?: Record<string, number>) => {
   for (const [menu, point] of Object.entries(table ?? {})) total.set(menu, (total.get(menu) ?? 0) + point)
 }
 
-/** 選んだ部位をすべてカバーするメニュー。背中は「背中ほぐし」を足してカバーできるものもある */
+/** 選んだ部位をすべてカバーするメニュー。背中は「背中オイルほぐし」を足してカバーできるものもある */
 function coveringMenus(selected: string[]) {
   const { menus: backMenus, part: backPart } = coverage.back_option
   const result: { id: string; withBack: boolean; extra: number }[] = []
   for (const [id, parts] of Object.entries(menuParts)) {
+    // 箇所を選ぶコースは、選べる数までしかケアできない。残りの箇所を余分な部位として数える
+    const { choose } = MENUS[id as MenuId]
+    if (choose && selected.length > choose) continue
     const covered = new Set(parts)
     let withBack = false
     if (backMenus.includes(id) && selected.includes(backPart) && !covered.has(backPart)) {
@@ -53,7 +56,8 @@ function coveringMenus(selected: string[]) {
       withBack = true
     }
     if (selected.every((p) => covered.has(p))) {
-      result.push({ id, withBack, extra: parts.filter((p) => !selected.includes(p)).length })
+      const extra = choose ? choose - selected.length : parts.filter((p) => !selected.includes(p)).length
+      result.push({ id, withBack, extra })
     }
   }
   return result
